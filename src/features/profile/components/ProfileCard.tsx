@@ -55,6 +55,8 @@ export function ProfileCard({
 
       {editingName ? (
         <TextInput
+          autoComplete="off" // no OS autofill suggestions (privacy)
+          importantForAutofill="no"
           value={draftName}
           onChangeText={onChangeName}
           onBlur={onCommitName}

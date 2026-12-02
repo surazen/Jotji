@@ -394,6 +394,8 @@ function EditorBody({
             internally instead of pushing the body and toolbars off screen.
             Enter jumps to the body rather than adding a line break. */}
         <TextInput
+          autoComplete="off" // no OS autofill suggestions (privacy)
+          importantForAutofill="no"
           value={title}
           onChangeText={setTitle}
           placeholder="Title"

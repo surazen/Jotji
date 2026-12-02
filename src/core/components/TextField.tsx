@@ -26,6 +26,11 @@ export function TextField({ label, style, ...rest }: TextFieldProps) {
         </AppText>
       ) : null}
       <TextInput
+        // Privacy: keep the OS autofill service (Google/Samsung) out of every
+        // field — it would otherwise offer the user's phone numbers/addresses
+        // and could save backup passphrases to a cloud password manager.
+        autoComplete="off"
+        importantForAutofill="no"
         placeholderTextColor={theme.colors.onSurfaceVariant}
         selectionColor={theme.colors.primary}
         onFocus={(e) => {

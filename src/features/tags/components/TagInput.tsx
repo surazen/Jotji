@@ -64,6 +64,8 @@ export function TagInput({ tags, onAdd, onRemove }: TagInputProps) {
           #
         </AppText>
         <TextInput
+          autoComplete="off" // no OS autofill suggestions (privacy)
+          importantForAutofill="no"
           value={value}
           onChangeText={setValue}
           onSubmitEditing={() => submit(value)}

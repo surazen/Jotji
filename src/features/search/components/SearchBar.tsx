@@ -23,6 +23,8 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search your arch
     >
       <Icon name="search" size={18} color="onSurfaceVariant" />
       <TextInput
+        autoComplete="off" // no OS autofill suggestions (privacy)
+        importantForAutofill="no"
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
