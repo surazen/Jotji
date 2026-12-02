@@ -16,8 +16,8 @@ type PdfViewerProps = {
   title?: string;
   visible: boolean;
   onClose: () => void;
-  /** When set, a ⚡ button appears in the header to hand this PDF to an AI app. */
-  onAskAi?: () => void;
+  /** When set, a share button appears in the header (OS share sheet). */
+  onShare?: () => void;
 };
 
 /**
@@ -25,7 +25,7 @@ type PdfViewerProps = {
  * The document never leaves Jotji — important for the sensitive scans this
  * library holds (IDs, statements, …). Uses react-native-pdf (native renderer).
  */
-export function PdfViewer({ uri, title, visible, onClose, onAskAi }: PdfViewerProps) {
+export function PdfViewer({ uri, title, visible, onClose, onShare }: PdfViewerProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [page, setPage] = useState(1);
@@ -57,25 +57,25 @@ export function PdfViewer({ uri, title, visible, onClose, onAskAi }: PdfViewerPr
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           <PressableScale onPress={onClose} hitSlop={12} accessibilityLabel="Close preview">
             <View style={styles.iconChip}>
-              <Icon name="x" size={22} color="onPrimary" />
+              <Icon name="x" size={22} color="onScrim" />
             </View>
           </PressableScale>
           {title ? (
-            <AppText variant="titleSm" color="onPrimary" numberOfLines={1} style={styles.title}>
+            <AppText variant="titleSm" color="onScrim" numberOfLines={1} style={styles.title}>
               {title}
             </AppText>
           ) : (
             <View style={styles.title} />
           )}
-          {onAskAi ? (
-            <PressableScale onPress={onAskAi} hitSlop={12} accessibilityLabel="Ask AI about this PDF">
+          {onShare ? (
+            <PressableScale onPress={onShare} hitSlop={12} accessibilityLabel="Share PDF">
               <View style={styles.iconChip}>
-                <Icon name="zap" size={20} color="onPrimary" />
+                <Icon name="share-2" size={20} color="onScrim" />
               </View>
             </PressableScale>
           ) : null}
           {pageCount > 0 ? (
-            <AppText variant="labelMd" color="onPrimary">
+            <AppText variant="labelMd" color="onScrim">
               {page} / {pageCount}
             </AppText>
           ) : (
@@ -85,8 +85,8 @@ export function PdfViewer({ uri, title, visible, onClose, onAskAi }: PdfViewerPr
 
         {failed ? (
           <View style={styles.center}>
-            <Icon name="alert-triangle" size={32} color="onPrimary" />
-            <AppText variant="bodyLg" color="onPrimary" style={styles.errorText}>
+            <Icon name="alert-triangle" size={32} color="onScrim" />
+            <AppText variant="bodyLg" color="onScrim" style={styles.errorText}>
               This PDF couldn’t be displayed.
             </AppText>
           </View>
@@ -94,11 +94,15 @@ export function PdfViewer({ uri, title, visible, onClose, onAskAi }: PdfViewerPr
           <Pdf
             source={{ uri }}
             trustAllCerts={false}
-            style={styles.pdf}
+            // Must be OPAQUE: with no background drawable (which is what
+            // 'transparent' gives) the native PDFView paints its own WHITE
+            // background, so a white scanned page — centred vertically when
+            // shorter than the view — blends in and reads as blank space.
+            style={[styles.pdf, { backgroundColor: theme.colors.scrim }]}
             onLoadComplete={(numberOfPages) => setPageCount(numberOfPages)}
             onPageChanged={(current) => setPage(current)}
             onError={() => setFailed(true)}
-            renderActivityIndicator={() => <ActivityIndicator color={theme.colors.onPrimary} />}
+            renderActivityIndicator={() => <ActivityIndicator color={theme.colors.onScrim} />}
           />
         )}
       </View>
@@ -126,7 +130,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   counterSpacer: { width: 1 },
-  pdf: { flex: 1, backgroundColor: 'transparent' },
+  pdf: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   errorText: { textAlign: 'center' },
 });

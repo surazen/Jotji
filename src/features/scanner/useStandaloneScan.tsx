@@ -18,7 +18,7 @@ import type { ScannedFile } from '@core/db/types';
 import type { RootStackParamList } from '@navigation/types';
 
 import { RenameScanSheet } from './components/RenameScanSheet';
-import { saveImagesToDevice, savePdfToDevice, sharePdf } from './scanActions';
+import { SAVE_TO_DEVICE_HINT, saveImagesToDevice, savePdfToDevice, sharePdf } from './scanActions';
 import { scanDocument } from './scanDocument';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -102,6 +102,7 @@ export function useStandaloneScan(): { startScan: () => void; scanSheet: React.R
                 {
                   icon: 'download',
                   label: 'Save as PDF',
+                  hint: SAVE_TO_DEVICE_HINT,
                   onPress: () => savePdfToDevice(scanFile.localUri, baseName(scanFile.filename)),
                 },
                 ...(pageImages.length > 0
@@ -109,6 +110,7 @@ export function useStandaloneScan(): { startScan: () => void; scanSheet: React.R
                       {
                         icon: 'image' as const,
                         label: pageImages.length > 1 ? 'Save as images (JPG)' : 'Save as image (JPG)',
+                        hint: SAVE_TO_DEVICE_HINT,
                         onPress: () => saveImagesToDevice(pageImages, baseName(scanFile.filename)),
                       },
                     ]

@@ -55,6 +55,8 @@ export type ColorTokens = {
   // Misc
   shadow: string;
   scrim: string;
+  /** Icons/text drawn directly on the (always black) scrim — e.g. viewer headers. */
+  onScrim: string;
   /** Translucent surface for glass headers (already includes alpha). */
   glass: string;
 };
@@ -98,6 +100,7 @@ export const lightColors: ColorTokens = {
 
   shadow: '#000000',
   scrim: '#000000',
+  onScrim: '#ffffff',
   glass: 'rgba(246,246,249,0.85)',
 };
 
@@ -140,5 +143,6 @@ export const darkColors: ColorTokens = {
 
   shadow: '#000000',
   scrim: '#000000',
+  onScrim: '#ffffff',
   glass: 'rgba(17,20,22,0.85)',
 };

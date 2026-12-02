@@ -19,7 +19,12 @@ import { useResponsive } from '@core/utils/useResponsive';
 import { useTheme } from '@core/theme/useTheme';
 import { NotePicker } from '@features/notes/components/NotePicker';
 import { RenameScanSheet } from '@features/scanner/components/RenameScanSheet';
-import { savePdfToDevice, sharePdf, sharePdfToAi } from '@features/scanner/scanActions';
+import {
+  SAVE_TO_DEVICE_HINT,
+  savePdfToDevice,
+  sharePdf,
+  sharePdfToAi,
+} from '@features/scanner/scanActions';
 import type { RootStackParamList } from '@navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -126,6 +131,7 @@ export function ScannedFilesScreen() {
         {
           icon: 'download',
           label: 'Save to device',
+          hint: SAVE_TO_DEVICE_HINT,
           onPress: () => savePdfToDevice(itemMenu.localUri, itemMenu.filename.replace(/\.pdf$/i, '')),
         },
         { icon: 'trash-2', label: 'Delete', destructive: true, onPress: () => deleteFiles([itemMenu.id]) },
@@ -269,6 +275,9 @@ export function ScannedFilesScreen() {
         uri={previewFile?.localUri ?? null}
         title={previewFile?.filename}
         onClose={() => setPreviewFile(null)}
+        onShare={
+          previewFile ? () => void sharePdf(previewFile.localUri, previewFile.filename) : undefined
+        }
       />
     </Screen>
   );

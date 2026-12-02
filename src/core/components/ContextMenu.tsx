@@ -10,6 +10,8 @@ import { AppText } from './Text';
 export type ContextAction = {
   icon: IconName;
   label: string;
+  /** Optional secondary line under the label (e.g. what happens next). */
+  hint?: string;
   destructive?: boolean;
   onPress: () => void;
 };
@@ -42,9 +44,16 @@ export function ContextMenu({ visible, onClose, title, actions }: ContextMenuPro
             style={[styles.row, { borderRadius: theme.radius.md }]}
           >
             <Icon name={action.icon} color={action.destructive ? 'error' : 'onSurface'} />
-            <AppText variant="bodyLg" color={action.destructive ? 'error' : 'onSurface'}>
-              {action.label}
-            </AppText>
+            <View style={styles.text}>
+              <AppText variant="bodyLg" color={action.destructive ? 'error' : 'onSurface'}>
+                {action.label}
+              </AppText>
+              {action.hint ? (
+                <AppText variant="bodySm" color="onSurfaceVariant">
+                  {action.hint}
+                </AppText>
+              ) : null}
+            </View>
           </Pressable>
         ))}
       </View>
@@ -55,4 +64,5 @@ export function ContextMenu({ visible, onClose, title, actions }: ContextMenuPro
 const styles = StyleSheet.create({
   list: { gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 14, paddingHorizontal: 12 },
+  text: { flex: 1, gap: 2 },
 });

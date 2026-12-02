@@ -8,7 +8,8 @@ import { AppText } from '@core/components/Text';
 import { useTheme } from '@core/theme/useTheme';
 import { fileLabelFromMime, mediaKindFromMime } from '@core/utils/files';
 import type { Attachment } from '@core/db/types';
-import { sharePdfToAi } from '@features/scanner/scanActions';
+import { shareFile } from '@core/utils/shareFile';
+import { sharePdf } from '@features/scanner/scanActions';
 
 import { openFile } from '../utils/openFile';
 
@@ -32,16 +33,22 @@ export function AttachmentStrip({ attachments, onRemove }: Props) {
 
   if (attachments.length === 0) return null;
 
-  // Image URIs and a map from attachment id -> index within the image list,
+  // Image attachments and a map from attachment id -> index within that list,
   // so tapping an image opens the viewer at the right page.
-  const imageUris: string[] = [];
+  const images: Attachment[] = [];
   const imageIndexById = new Map<string, number>();
   for (const a of attachments) {
     if (mediaKindFromMime(a.mime) === 'image') {
-      imageIndexById.set(a.id, imageUris.length);
-      imageUris.push(a.localUri);
+      imageIndexById.set(a.id, images.length);
+      images.push(a);
     }
   }
+  const imageUris = images.map((a) => a.localUri);
+
+  const shareImage = (i: number) => {
+    const img = images[i];
+    if (img) void shareFile(img.localUri, { mimeType: img.mime, dialogTitle: 'Share image' });
+  };
 
   return (
     <>
@@ -93,6 +100,7 @@ export function AttachmentStrip({ attachments, onRemove }: Props) {
         initialIndex={viewerIndex ?? 0}
         visible={viewerIndex !== null}
         onClose={() => setViewerIndex(null)}
+        onShare={shareImage}
       />
 
       <PdfViewer
@@ -100,7 +108,7 @@ export function AttachmentStrip({ attachments, onRemove }: Props) {
         uri={pdfUri}
         title="PDF"
         onClose={() => setPdfUri(null)}
-        onAskAi={pdfUri ? () => sharePdfToAi(pdfUri) : undefined}
+        onShare={pdfUri ? () => void sharePdf(pdfUri) : undefined}
       />
     </>
   );

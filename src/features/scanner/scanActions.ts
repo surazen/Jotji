@@ -10,12 +10,18 @@ import {
   StorageAccessFramework as SAF,
 } from 'expo-file-system/legacy';
 import * as IntentLauncher from 'expo-intent-launcher';
-import * as Sharing from 'expo-sharing';
-
 import { toast } from '@core/components/Toast';
 import { runProtected } from '@core/security/appLockController';
+import { shareFile } from '@core/utils/shareFile';
 
 const PDF_MIME = 'application/pdf';
+
+/**
+ * Menu hint for the "save to device" actions: Jotji holds no storage permission,
+ * so Android's folder picker (SAF) appears on every save. "A copy" also signals
+ * that the scan itself stays in Scanned files as a PDF (a JPG export isn't kept).
+ */
+export const SAVE_TO_DEVICE_HINT = 'Saves a copy to a folder you choose';
 
 /**
  * Fallback preview: open the PDF in the device's default reader via an Android
@@ -75,19 +81,13 @@ export async function sharePdfToAi(uri: string, displayName?: string): Promise<v
   return shareScan(uri, 'Ask AI about this PDF', displayName);
 }
 
-async function shareScan(uri: string, dialogTitle: string, displayName?: string): Promise<void> {
-  try {
-    if (!(await Sharing.isAvailableAsync())) {
-      toast.error('Sharing is not available on this device');
-      return;
-    }
-    const shareUri = scanShareUri(uri, displayName);
-    await runProtected(() =>
-      Sharing.shareAsync(shareUri, { mimeType: PDF_MIME, dialogTitle, UTI: 'com.adobe.pdf' }),
-    );
-  } catch {
-    toast.error('Could not share the scan');
-  }
+function shareScan(uri: string, dialogTitle: string, displayName?: string): Promise<void> {
+  return shareFile(scanShareUri(uri, displayName), {
+    mimeType: PDF_MIME,
+    dialogTitle,
+    UTI: 'com.adobe.pdf',
+    errorMessage: 'Could not share the scan',
+  });
 }
 
 /**

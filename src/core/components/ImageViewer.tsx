@@ -26,6 +26,8 @@ type ImageViewerProps = {
   initialIndex?: number;
   visible: boolean;
   onClose: () => void;
+  /** When set, a share button shares the image currently on screen (by index). */
+  onShare?: (index: number) => void;
 };
 
 type Size = { w: number; h: number };
@@ -72,7 +74,12 @@ export function ImageViewer({ visible, ...props }: ImageViewerProps) {
  * on Android a native ScrollView claims the touch as soon as two fingers spread
  * sideways and cancels the pinch.
  */
-function OpenViewer({ images, initialIndex = 0, onClose }: Omit<ImageViewerProps, 'visible'>) {
+function OpenViewer({
+  images,
+  initialIndex = 0,
+  onClose,
+  onShare,
+}: Omit<ImageViewerProps, 'visible'>) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(initialIndex);
@@ -245,15 +252,27 @@ function OpenViewer({ images, initialIndex = 0, onClose }: Omit<ImageViewerProps
         <Pressable
           onPress={onClose}
           hitSlop={12}
-          style={[styles.close, { top: insets.top + 8 }]}
+          style={[styles.chip, styles.close, { top: insets.top + 8 }]}
           accessibilityLabel="Close image"
         >
-          <Icon name="x" size={24} color="onPrimary" />
+          <Icon name="x" size={24} color="onScrim" />
         </Pressable>
+
+        {onShare ? (
+          // Top-left, away from the close button, so a mis-tap never shares.
+          <Pressable
+            onPress={() => onShare(index)}
+            hitSlop={12}
+            style={[styles.chip, styles.share, { top: insets.top + 8 }]}
+            accessibilityLabel="Share image"
+          >
+            <Icon name="share-2" size={20} color="onScrim" />
+          </Pressable>
+        ) : null}
 
         {count > 1 ? (
           <View style={[styles.counter, { bottom: insets.bottom + 20 }]}>
-            <AppText variant="labelMd" color="onPrimary">
+            <AppText variant="labelMd" color="onScrim">
               {index + 1} / {count}
             </AppText>
           </View>
@@ -310,9 +329,10 @@ const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
   strip: { flex: 1, flexDirection: 'row' },
   image: { width: '100%', height: '100%' },
-  close: {
+  close: { right: 16 },
+  share: { left: 16 },
+  chip: {
     position: 'absolute',
-    right: 16,
     width: 40,
     height: 40,
     borderRadius: 20,
